@@ -1,10 +1,10 @@
 const $ = (id) => document.getElementById(id);
 
 const stateLabels = {
-  connected: 'Connesso',
-  connecting: 'Connessione…',
-  disconnected: 'Disconnesso',
-  refused: 'In attesa: un altro browser è collegato',
+  connected: 'Connected',
+  connecting: 'Connecting…',
+  disconnected: 'Disconnected',
+  refused: 'Waiting: another browser is connected',
 };
 
 function renderState(state) {
@@ -13,11 +13,11 @@ function renderState(state) {
 }
 
 function agoLabel(ts) {
-  if (!ts) return 'ultimo';
+  if (!ts) return 'last';
   const s = Math.round((Date.now() - ts) / 1000);
-  if (s < 60) return `ultimo · ${s}s fa`;
-  if (s < 3600) return `ultimo · ${Math.round(s / 60)}m fa`;
-  return `ultimo · ${Math.round(s / 3600)}h fa`;
+  if (s < 60) return `last · ${s}s ago`;
+  if (s < 3600) return `last · ${Math.round(s / 60)}m ago`;
+  return `last · ${Math.round(s / 3600)}h ago`;
 }
 
 let lastData = null;
@@ -119,8 +119,8 @@ $('diagnostics').addEventListener('click', async () => {
     recentErrors: d.stats?.recentErrors ?? [],
   });
   await navigator.clipboard.writeText(report);
-  $('diagnostics').textContent = '✓ Copiato';
-  setTimeout(() => { $('diagnostics').textContent = '⧉ Diagnostica'; }, 1500);
+  $('diagnostics').textContent = '✓ Copied';
+  setTimeout(() => { $('diagnostics').textContent = '⧉ Diagnostics'; }, 1500);
 });
 
 // --- Config (collassata dietro ⚙) ---

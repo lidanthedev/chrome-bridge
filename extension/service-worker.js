@@ -1238,7 +1238,7 @@ async function cmdTileWindows({ window_ids, reference_window_id, layout = 'grid'
   const reference = reference_window_id
     ? targets.find((w) => w.id === reference_window_id) ?? all.find((w) => w.id === reference_window_id)
     : targets.find((w) => w.focused) ?? targets[0];
-  if (!reference) throw new Error(`Finestra di riferimento ${reference_window_id} non trovata`);
+  if (!reference) throw new Error(`Reference window ${reference_window_id} not found`);
 
   // Prima scheda scriptabile fra le finestre bersaglio, partendo dalla
   // riferimento: le pagine interne di Chrome non accettano injection.
@@ -1270,9 +1270,9 @@ async function cmdTileWindows({ window_ids, reference_window_id, layout = 'grid'
   }
   if (!area) {
     throw new Error(
-      'Impossibile leggere l\'area del monitor: nessuna scheda scriptabile fra le finestre bersaglio '
-      + '(le pagine chrome:// e chrome-untrusted:// non lo permettono). '
-      + `Apri una pagina http(s) in una di esse e riprova.${failures.length ? ' Tentativi: ' + failures.join(' | ') : ''}`,
+      'Cannot read the monitor area: no scriptable tab in the target windows '
+      + '(chrome:// and chrome-untrusted:// pages do not allow it). '
+      + `Open an http(s) page in one of them and retry.${failures.length ? ' Attempts: ' + failures.join(' | ') : ''}`,
     );
   }
 
