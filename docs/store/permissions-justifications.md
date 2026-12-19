@@ -6,6 +6,10 @@ One paragraph per permission, ready to paste.
 
 Required to list open tabs (get_tabs tool), create/close/activate tabs, and resolve which tab an automation command targets. Core to every browser automation command the user issues.
 
+## tabGroups
+
+Puts the tabs the extension opens for the user (create_tab, navigate without a tab id) into one labeled tab group per window, so they stay visibly apart from the user's own tabs. Only groups tabs the extension itself created.
+
 ## scripting
 
 Required to inject the static, extension-bundled functions that implement DOM tools (query selectors, read page content, click, fill forms, take element measurements) into the page the user is automating.
