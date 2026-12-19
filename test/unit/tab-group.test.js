@@ -23,8 +23,7 @@ test('groupOwnTab: first tab in a window creates the titled group', async () => 
   const calls = fakeChrome();
   await groupOwnTab({ id: 7, windowId: 1 });
   assert.deepEqual(calls.group, [{ tabIds: 7, createProperties: { windowId: 1 } }]);
-  assert.equal(calls.update[0][0], 42);
-  assert.equal(calls.update[0][1].title, GROUP_TITLE);
+  assert.deepEqual(calls.update, [[42, { title: 'Chrome Bridge', color: 'orange' }]]);
 });
 
 test('groupOwnTab: later tabs join the existing group of their window', async () => {
@@ -32,6 +31,21 @@ test('groupOwnTab: later tabs join the existing group of their window', async ()
   await groupOwnTab({ id: 8, windowId: 2 });
   assert.deepEqual(calls.group, [{ groupId: 6, tabIds: 8 }]);
   assert.equal(calls.update.length, 0);
+});
+
+test('groupOwnTab: two tabs opened together share one group', async () => {
+  const groups = [];
+  const calls = { group: [] };
+  globalThis.chrome = {
+    tabGroups: {
+      query: async (q) => groups.filter((g) => g.windowId === q.windowId && g.title === q.title),
+      update: async (id, props) => { Object.assign(groups.find((g) => g.id === id), props); },
+    },
+    tabs: { group: async (o) => { calls.group.push(o); await new Promise((r) => setTimeout(r, 5)); if (o.groupId) return o.groupId; groups.push({ id: 50 + groups.length, windowId: o.createProperties.windowId }); return groups.at(-1).id; } },
+  };
+  await Promise.all([groupOwnTab({ id: 1, windowId: 1 }), groupOwnTab({ id: 2, windowId: 1 })]);
+  assert.equal(groups.length, 1);
+  assert.deepEqual(calls.group[1], { groupId: 50, tabIds: 2 });
 });
 
 test('groupOwnTab: a refusal never throws', async () => {

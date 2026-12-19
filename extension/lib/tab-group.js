@@ -9,7 +9,15 @@ import { tabEdit } from './tab-edit.js';
 export const GROUP_TITLE = 'Chrome Bridge';
 const GROUP_COLOR = 'orange';
 
-export async function groupOwnTab(tab) {
+// One at a time: two tabs opened together would otherwise both miss the group and make two.
+let queue = Promise.resolve();
+
+export function groupOwnTab(tab) {
+  queue = queue.then(() => addToGroup(tab));
+  return queue;
+}
+
+async function addToGroup(tab) {
   if (tab?.id == null || tab.windowId == null) return;
   try {
     const [group] = await chrome.tabGroups.query({ windowId: tab.windowId, title: GROUP_TITLE });
