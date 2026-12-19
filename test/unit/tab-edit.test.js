@@ -47,7 +47,7 @@ const SW = readFileSync(new URL('../../extension/service-worker.js', import.meta
 
 function loadSwFunction(name, chrome) {
   const body = SW.match(new RegExp(`async function ${name}\\([\\s\\S]*?\\n}\\n`))[0];
-  return new Function('chrome', 'tabEdit', 'waitForComplete', 'windowBoundsReport', 'watchNavErrors', 'navErrorMessage', 'resolveTabId',
+  return new Function('chrome', 'tabEdit', 'waitForComplete', 'windowBoundsReport', 'watchNavErrors', 'navErrorMessage', 'resolveTabId', 'groupOwnTab',
     `${body}; return ${name};`)(
     chrome,
     (fn) => tabEdit(fn, { step: 1 }),
@@ -56,6 +56,7 @@ function loadSwFunction(name, chrome) {
     () => ({ errorFor: () => null, stop() {} }),
     () => '',
     async (id) => id,
+    async () => {},
   );
 }
 

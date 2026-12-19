@@ -7,6 +7,7 @@
   "minimum_chrome_version": "135",
   "permissions": [
     "tabs",
+    "tabGroups",
     "scripting",
     "userScripts",
     "alarms",

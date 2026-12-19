@@ -19,6 +19,7 @@ import { findTextInPage } from './lib/find-text.js';
 import { elementOutcome, notFoundError, watchNavErrors, navErrorMessage } from './lib/command-outcome.js';
 import { withDebugger, keyEvents, mouseClickEvents } from './lib/trusted-input.js';
 import { tabEdit } from './lib/tab-edit.js';
+import { groupOwnTab } from './lib/tab-group.js';
 import { waitForComplete, resolveTabId, scriptTarget } from './sw/tab-target.js';
 import { HIDDEN_HINT, pageHidden, captureVisibleOf, withDeadline, withTabVisible, dataUrlToBitmap, blobToBase64, canvasToBase64, MAX_IMAGE_SIDE, canvasToBase64Capped, bitmapToBase64Capped } from './sw/screen-capture.js';
 import { cmdKeyboardWalk, cmdListAssets, cmdResourceTiming, cmdAccessibilityAudit, cmdCollectLinks, cmdSeoAudit, cmdUnusedCss } from './sw/audits.js';
@@ -701,6 +702,7 @@ async function cmdNavigate({ url, tab_id }) {
     // quella scheda specifica.
     if (!tab_id) {
       const newTab = await tabEdit(() => chrome.tabs.create({ url, active: true }));
+      groupOwnTab(newTab); // not awaited: grouping must not delay the load wait below
       // Se la pagina è già 'complete' (es. cache) non aspettare il listener
       if (newTab.status !== 'complete') {
         await waitForComplete(newTab.id);
@@ -1262,6 +1264,7 @@ async function cmdCreateTab({ url, active = true, new_window = false, left, top,
     }
     const win = await tabEdit(() => chrome.windows.create(winOpts));
     const tab = (win.tabs || [])[0];
+    groupOwnTab(tab);
     if (url && tab) {
       await waitForComplete(tab.id);
       const updated = await chrome.tabs.get(tab.id);
@@ -1283,11 +1286,13 @@ async function cmdCreateTab({ url, active = true, new_window = false, left, top,
     if (!/No current window/.test(err?.message ?? '')) throw err;
     const win = await tabEdit(() => chrome.windows.create({ ...(url ? { url } : {}), focused: active !== false }));
     const first = (win.tabs || [])[0];
+    groupOwnTab(first);
     if (url && first) await waitForComplete(first.id);
     const t = first ? await chrome.tabs.get(first.id) : {};
     return { id: t.id, url: t.url || url || 'chrome://newtab', title: t.title || '', window_id: win.id,
       note: 'Chrome had no browser window open: the tab opened in a new window.' };
   }
+  groupOwnTab(tab);
   // Attendi caricamento se c'è un URL
   if (url) {
     await waitForComplete(tab.id);
